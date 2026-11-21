@@ -4,7 +4,7 @@ from django.views.generic import ListView, DetailView, CreateView, View, UpdateV
 from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
 from django.urls import reverse_lazy
-import models
+from . import models
 
 
 class CustomLoginView(LoginView):
