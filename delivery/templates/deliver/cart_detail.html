@@ -1,21 +1,53 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Кошик</title>
-</head>
-<body>
-    <h1>Ваш кошик</h1>
-    {% if cart and cart.items.all %}
-        <ul>
-            {% for item in cart.items.all %}
-                <li>
-                    {{ item.food_item.name }} × {{ item.quantity }} = {{ item.total_price }} грн.
-                </li>
-            {% endfor %}
-        </ul>
+{% extends "deliver/base.html" %}
+
+{% block title %}Кошик{% endblock %}
+
+{% block content %}
+    <h1>Кошик</h1>
+
+    {% if items %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Страва</th>
+                    <th>Ресторан</th>
+                    <th>Ціна</th>
+                    <th>Кількість</th>
+                    <th>Сума</th>
+                    <th>Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                    <tr>
+                        <td>{{ item.food_item.name }}</td>
+                        <td>{{ item.food_item.restaurant.name }}</td>
+                        <td>{{ item.food_item.price }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.total_price }}</td>
+                        <td>
+                            <form method="post" action="{% url 'deliver:cart_update_item' item.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" name="action" value="decrement">-</button>
+                                <button type="submit" name="action" value="increment">+</button>
+                                <button type="submit" name="action" value="remove">Видалити</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <p>Разом: {{ cart.total_price }}</p>
+
+        <h2>Оформлення замовлення</h2>
+        <form method="post" action="{% url 'deliver:order_create' %}">
+            {% csrf_token %}
+            {{ checkout_form.as_p }}
+            <button type="submit">Оформити замовлення</button>
+        </form>
     {% else %}
         <p>Ваш кошик порожній.</p>
+        <p><a href="{% url 'deliver:restaurant_list' %}">Перейти до ресторанів</a></p>
     {% endif %}
-</body>
-</html>
+{% endblock %}

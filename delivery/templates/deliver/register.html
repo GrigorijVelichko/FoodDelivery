@@ -1,16 +1,13 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Реєстрація</title>
-</head>
-<body>
-    <h2>Реєстрація</h2>
+{% extends "deliver/base.html" %}
+
+{% block title %}Реєстрація{% endblock %}
+
+{% block content %}
+    <h1>Реєстрація</h1>
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
         <button type="submit">Зареєструватися</button>
     </form>
-    <p>Вже є аккаунт? <a href="{% url 'deliver:login' %}">Увійти</a></p>
-</body>
-</html>
+    <p><a href="{% url 'deliver:login' %}">Увійти</a></p>
+{% endblock %}

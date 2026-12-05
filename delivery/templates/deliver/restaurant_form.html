@@ -1,0 +1,12 @@
+{% extends "deliver/base.html" %}
+
+{% block title %}Додати ресторан{% endblock %}
+
+{% block content %}
+    <h1>Додати ресторан</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Зберегти ресторан</button>
+    </form>
+{% endblock %}

@@ -1,21 +1,28 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Ресторани</title>
-</head>
-<body>
-    <h1>Список ресторанів</h1>
-    <ul>
-        {% for restaurant in restaurants %}
-            <li>
-                <h2><a href="{% url 'deliver:restaurant_detail' restaurant.pk %}">{{ restaurant.name }}</a></h2>
+{% extends "deliver/base.html" %}
+
+{% block title %}Ресторани{% endblock %}
+
+{% block content %}
+    <h1>Ресторани</h1>
+    {% if user.is_authenticated %}
+        <p><a href="{% url 'deliver:restaurant_create' %}">Додати ресторан</a></p>
+    {% endif %}
+
+    {% for restaurant in restaurants %}
+        <div>
+            {% if restaurant.image %}
+                <img src="{{ restaurant.image.url }}" alt="{{ restaurant.name }}">
+            {% endif %}
+            <h2><a href="{% url 'deliver:restaurant_detail' restaurant.pk %}">{{ restaurant.name }}</a></h2>
+            {% if restaurant.description %}
                 <p>{{ restaurant.description }}</p>
-                <p>Адреса: {{ restaurant.address }} | Телефон: {{ restaurant.phone }}</p>
-            </li>
-        {% empty %}
-            <li>Поки немає активних ресторанів.</li>
-        {% endfor %}
-    </ul>
-</body>
-</html>
+            {% endif %}
+            <p>{{ restaurant.address }} | {{ restaurant.phone }}</p>
+            {% if restaurant.owner %}
+                <p>Власник: {{ restaurant.owner.username }}</p>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>Ресторанів поки немає.</p>
+    {% endfor %}
+{% endblock %}

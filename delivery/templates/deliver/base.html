@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}FoodDelivery{% endblock %}</title>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'deliver:restaurant_list' %}">Ресторани</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'deliver:restaurant_create' %}">Додати ресторан</a>
+            <a href="{% url 'deliver:cart_detail' %}">Кошик</a>
+            <a href="{% url 'deliver:order_list' %}">Мої замовлення</a>
+            <span>{{ user.username }}</span>
+            <form method="post" action="{% url 'deliver:logout' %}">
+                {% csrf_token %}
+                <button type="submit">Вийти</button>
+            </form>
+        {% else %}
+            <a href="{% url 'deliver:login' %}">Увійти</a>
+            <a href="{% url 'deliver:register' %}">Реєстрація</a>
+        {% endif %}
+    </nav>
+
+    {% if messages %}
+        <ul>
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</body>
+</html>

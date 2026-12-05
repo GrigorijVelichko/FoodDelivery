@@ -1,28 +1,48 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>{{ restaurant.name }}</title>
-</head>
-<body>
-    <h1>{{ restaurant.name }}</h1>
-    <p>{{ restaurant.description }}</p>
-    <p>Адреса: {{ restaurant.address }} | Телефон: {{ restaurant.phone }}</p>
+{% extends "deliver/base.html" %}
 
-    <hr>
+{% block title %}{{ restaurant.name }}{% endblock %}
+
+{% block content %}
+    <p><a href="{% url 'deliver:restaurant_list' %}">Назад до ресторанів</a></p>
+
+    <h1>{{ restaurant.name }}</h1>
+    {% if restaurant.image %}
+        <img src="{{ restaurant.image.url }}" alt="{{ restaurant.name }}">
+    {% endif %}
+    {% if restaurant.description %}
+        <p>{{ restaurant.description }}</p>
+    {% endif %}
+    <p>{{ restaurant.address }} | {{ restaurant.phone }}</p>
+
+    {% if is_owner or user.is_superuser %}
+        <p><a href="{% url 'deliver:food_item_create' restaurant.pk %}">Додати страву в меню</a></p>
+    {% endif %}
 
     <h2>Меню</h2>
-    <ul>
-        {% for item in food_items %}
-            <li>
-                <strong>{{ item.name }}</strong> — {{ item.price }} грн.
+    {% for item in food_items %}
+        <div>
+            {% if item.image %}
+                <img src="{{ item.image.url }}" alt="{{ item.name }}">
+            {% endif %}
+            <h3>{{ item.name }} — {{ item.price }}</h3>
+            {% if item.category %}
+                <p>{{ item.category.name }}</p>
+            {% endif %}
+            {% if item.description %}
                 <p>{{ item.description }}</p>
-            </li>
-        {% empty %}
-            <li>В цьому ресторані поки немає блюд.</li>
-        {% endfor %}
-    </ul>
+            {% endif %}
 
-    <p><a href="{% url 'deliver:restaurant_list' %}">← Назад до списку ресторанів</a></p>
-</body>
-</html>
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'deliver:cart_add_item' item.pk %}">
+                    {% csrf_token %}
+                    <input type="number" name="quantity" value="1" min="1">
+                    <button type="submit">У кошик</button>
+                </form>
+            {% else %}
+                <p><a href="{% url 'deliver:login' %}">Увійдіть</a>, щоб додати страву до кошика.</p>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>У цьому ресторані поки немає доступних страв.</p>
+    {% endfor %}
+{% endblock %}

@@ -25,6 +25,10 @@ class Restaurant(models.Model):
       upload_to='restaurants/', blank=True, null=True, verbose_name='Logo'
   )
   is_active = models.BooleanField(default=True, verbose_name='Is Active')
+  owner = models.ForeignKey(
+      User, on_delete=models.CASCADE, related_name='restaurants',
+      null=True, blank=True, verbose_name='Owner'
+  )
 
   class Meta:
     verbose_name = 'Restaurant'
@@ -45,6 +49,7 @@ class FoodItem(models.Model):
       Category,
       on_delete=models.SET_NULL,
       null=True,
+      blank=True,
       related_name='items',
       verbose_name='Category',
   )
@@ -108,8 +113,7 @@ class CartItem(models.Model):
 
   @property
   def total_price(self):
-    return self.food_item.price * self.quantity
-
+    return sum((item.total_price for item in self.items.all()), 0)
 
 class Order(models.Model):
   STATUS_CHOICES = [
