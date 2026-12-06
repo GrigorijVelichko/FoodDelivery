@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView, View
 from . import forms, models
+from django.db import transaction as db_transaction
 
 
 class CustomLoginView(LoginView):
@@ -174,29 +175,40 @@ class OrderCreateView(LoginRequiredMixin, View):
             return redirect('deliver:cart_detail')
 
         restaurant = cart_items[0].food_item.restaurant
+
+        # Усі страви вже обмежуються одним рестораном під час додавання в кошик.
+        # Але ця перевірка робить код безпечнішим, якщо кошик колись змінять вручну.
+        if any(item.food_item.restaurant != restaurant for item in cart_items):
+            messages.error(request, 'У замовленні можуть бути страви тільки з одного ресторану.')
+            return redirect('deliver:cart_detail')
+
         total_price = sum(
-            (item.total_price for item in cart_items), Decimal('0.00')
+            (item.total_price for item in cart_items),
+            Decimal('0.00'),
         )
 
-        order = models.Order.objects.create(
-            user=request.user,
-            restaurant=restaurant,
-            shipping_address=form.cleaned_data['shipping_address'],
-            phone=form.cleaned_data['phone'],
-            total_price=total_price,
-        )
-
-        order_items = [
-            models.OrderItem(
-                order=order,
-                food_item=item.food_item,
-                price=item.food_item.price,
-                quantity=item.quantity,
+        # Транзакція гарантує, що замовлення і його позиції створяться разом.
+        # Якщо станеться помилка, база не залишиться в напівготовому стані.
+        with db_transaction.atomic():
+            order = models.Order.objects.create(
+                user=request.user,
+                restaurant=restaurant,
+                shipping_address=form.cleaned_data['shipping_address'],
+                phone=form.cleaned_data['phone'],
+                total_price=total_price,
             )
-            for item in cart_items
-        ]
-        models.OrderItem.objects.bulk_create(order_items)
-        cart.items.all().delete()
+
+            order_items = [
+                models.OrderItem(
+                    order=order,
+                    food_item=item.food_item,
+                    price=item.food_item.price,
+                    quantity=item.quantity,
+                )
+                for item in cart_items
+            ]
+            models.OrderItem.objects.bulk_create(order_items)
+            cart.items.all().delete()
 
         messages.success(request, f'Замовлення #{order.id} успішно оформлено.')
         return redirect('deliver:order_list')

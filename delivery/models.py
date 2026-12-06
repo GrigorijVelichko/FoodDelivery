@@ -74,46 +74,63 @@ class FoodItem(models.Model):
 
 
 class Cart(models.Model):
-  user = models.ForeignKey(
-      User,
-      on_delete=models.CASCADE,
-      related_name='cart',
-      verbose_name='User',
-  )
-  created_at = models.DateTimeField(
-      auto_now_add=True, verbose_name='Created At'
-  )
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='cart',
+        verbose_name='User',
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='Created At',
+    )
 
-  class Meta:
-    verbose_name = 'Cart'
-    verbose_name_plural = 'Carts'
+    class Meta:
+        verbose_name = 'Cart'
+        verbose_name_plural = 'Carts'
 
-  def __str__(self):
-    return f"Cart for user {self.user.username}"
+    def __str__(self):
+        return f"Cart for user {self.user.username}"
+
+    @property
+    def total_price(self):
+        # Загальна сума кошика - це сума всіх рядків кошика.
+        return sum(item.total_price for item in self.items.all())
 
 
 class CartItem(models.Model):
-  cart = models.ForeignKey(
-      Cart,
-      on_delete=models.CASCADE,
-      related_name='items',
-      verbose_name='Cart',
-  )
-  food_item = models.ForeignKey(
-      FoodItem, on_delete=models.CASCADE, verbose_name='Food Item'
-  )
-  quantity = models.PositiveIntegerField(default=1, verbose_name='Quantity')
+    cart = models.ForeignKey(
+        Cart,
+        on_delete=models.CASCADE,
+        related_name='items',
+        verbose_name='Cart',
+    )
+    food_item = models.ForeignKey(
+        FoodItem,
+        on_delete=models.CASCADE,
+        verbose_name='Food Item',
+    )
+    quantity = models.PositiveIntegerField(default=1, verbose_name='Quantity')
 
-  class Meta:
-    verbose_name = 'Cart Item'
-    verbose_name_plural = 'Cart Items'
+    class Meta:
+        verbose_name = 'Cart Item'
+        verbose_name_plural = 'Cart Items'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['cart', 'food_item'],
+                name='unique_food_item_in_cart',
+            )
+        ]
 
-  def __str__(self):
-    return f'{self.quantity} x {self.food_item.name}'
+    def __str__(self):
+        return f'{self.quantity} x {self.food_item.name}'
 
-  @property
-  def total_price(self):
-    return sum((item.total_price for item in self.items.all()), 0)
+    @property
+    def total_price(self):
+        # Сума одного рядка кошика:
+        # ціна страви множиться на кількість.
+        return self.food_item.price * self.quantity
+
 
 class Order(models.Model):
   STATUS_CHOICES = [
@@ -124,7 +141,7 @@ class Order(models.Model):
       ('cancelled', 'Cancelled'),
   ]
 
-  user = models.ForeignKey(
+  user = models.OneToOneField(
       User,
       on_delete=models.CASCADE,
       related_name='orders',
