@@ -4,7 +4,7 @@
 
 {% block content %}
     <h1>Ресторани</h1>
-    {% if user.is_authenticated %}
+    {% if user.is_staff or user.is_superuser %}
         <p><a href="{% url 'deliver:restaurant_create' %}">Додати ресторан</a></p>
     {% endif %}
 

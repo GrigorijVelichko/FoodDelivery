@@ -1,10 +1,27 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
-<body>
-$END$
-</body>
-</html>
+{% extends "deliver/base.html" %}
+
+{% block title %}Замовлення ресторану{% endblock %}
+
+{% block content %}
+    <p><a href="{% url 'deliver:restaurant_detail' restaurant.pk %}">Назад до ресторану</a></p>
+    <h1>Замовлення ресторану {{ restaurant.name }}</h1>
+
+    {% for order in orders %}
+        <div>
+            <h2>Замовлення #{{ order.id }} — {{ order.get_status_display }}</h2>
+            <p>Клієнт: {{ order.user.username }}</p>
+            <p>Адреса: {{ order.shipping_address }}</p>
+            <p>Телефон: {{ order.phone }}</p>
+            <p>Сума: {{ order.total_price }}</p>
+            <p><a href="{% url 'deliver:order_status_update' order.pk %}">Змінити статус</a></p>
+
+            <ul>
+                {% for item in order.items.all %}
+                    <li>{{ item.food_item_name }} — {{ item.quantity }} x {{ item.price }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% empty %}
+        <p>Для цього ресторану ще немає замовлень.</p>
+    {% endfor %}
+{% endblock %}

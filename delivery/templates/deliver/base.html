@@ -1,14 +1,18 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
     <title>{% block title %}FoodDelivery{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'delivery/style.css' %}">
 </head>
 <body>
     <nav>
         <a href="{% url 'deliver:restaurant_list' %}">Ресторани</a>
         {% if user.is_authenticated %}
-            <a href="{% url 'deliver:restaurant_create' %}">Додати ресторан</a>
+            {% if user.is_staff or user.is_superuser %}
+                <a href="{% url 'deliver:restaurant_create' %}">Додати ресторан</a>
+            {% endif %}
             <a href="{% url 'deliver:cart_detail' %}">Кошик</a>
             <a href="{% url 'deliver:order_list' %}">Мої замовлення</a>
             <span>{{ user.username }}</span>
@@ -23,13 +27,15 @@
     </nav>
 
     {% if messages %}
-        <ul>
+        <ul class="messages">
             {% for message in messages %}
-                <li>{{ message }}</li>
+                <li class="message {{ message.tags }}">{{ message }}</li>
             {% endfor %}
         </ul>
     {% endif %}
 
-    {% block content %}{% endblock %}
+    <main>
+        {% block content %}{% endblock %}
+    </main>
 </body>
 </html>

@@ -15,7 +15,9 @@
     <p>{{ restaurant.address }} | {{ restaurant.phone }}</p>
 
     {% if is_owner or user.is_superuser %}
+        <p><a href="{% url 'deliver:restaurant_update' restaurant.pk %}">Редагувати ресторан</a></p>
         <p><a href="{% url 'deliver:food_item_create' restaurant.pk %}">Додати страву в меню</a></p>
+        <p><a href="{% url 'deliver:restaurant_orders' restaurant.pk %}">Замовлення ресторану</a></p>
     {% endif %}
 
     <h2>Меню</h2>
@@ -32,10 +34,14 @@
                 <p>{{ item.description }}</p>
             {% endif %}
 
+            {% if is_owner or user.is_superuser %}
+                <p><a href="{% url 'deliver:food_item_update' item.pk %}">Редагувати страву</a></p>
+            {% endif %}
+
             {% if user.is_authenticated %}
                 <form method="post" action="{% url 'deliver:cart_add_item' item.pk %}">
                     {% csrf_token %}
-                    <input type="number" name="quantity" value="1" min="1">
+                    <input type="number" name="quantity" value="1" min="1" max="20">
                     <button type="submit">У кошик</button>
                 </form>
             {% else %}

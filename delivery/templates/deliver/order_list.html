@@ -18,8 +18,7 @@
             <ul>
                 {% for item in order.items.all %}
                     <li>
-                        {% if item.food_item %}{{ item.food_item.name }}{% else %}Видалена страва{% endif %}
-                        — {{ item.quantity }} x {{ item.price }}
+                        {{ item.food_item_name }} — {{ item.quantity }} x {{ item.price }}
                     </li>
                 {% endfor %}
             </ul>
